@@ -782,7 +782,6 @@ pub inline fn makeCubyzLibs(b: *std.Build, step: *std.Build.Step, name: []const 
 	}
 
 	c_lib.root_module.addAfterIncludePath(b.path("include"));
-	c_lib.installHeader(b.path("include/glad/gl.h"), "glad/gl.h");
 	c_lib.installHeader(b.path("include/KHR/khrplatform.h"), "KHR/khrplatform.h");
 
 	// NOTE(blackedout): glad for Vulkan is not needed on macOS since the loader is currently statically linked.
@@ -801,7 +800,6 @@ pub inline fn makeCubyzLibs(b: *std.Build, step: *std.Build.Step, name: []const 
 	try addGLFWSources(b, c_lib, target, flags);
 	addMbedTls(b, c_lib, flags);
 	addFileDialog(b, c_lib, flags);
-	c_lib.root_module.addCSourceFile(.{.file = b.path("lib/gl.c"), .flags = flags});
 
 	// NOTE(blackedout): See the above glad comment
 	if (target.result.os.tag != .macos) {
