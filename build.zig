@@ -625,30 +625,42 @@ pub inline fn addGLFWSources(b: *std.Build, c_lib: *std.Build.Step.Compile, targ
 	const root = glfw.path("src");
 	const os = target.result.os.tag;
 
-	const WinSys = enum { win32, x11, cocoa };
+	const WinSys = enum { win32, x11_wayland, cocoa };
 
-	// TODO: Wayland
 	const ws: WinSys = switch (os) {
 		.windows => .win32,
-		.linux => .x11,
+		.linux => .x11_wayland,
 		.macos => .cocoa,
 		// There are a surprising number of platforms zig supports.
 		// File a bug report if Cubyz doesn't work on yours.
 		else => blk: {
 			std.log.warn("Operating system ({}) is untested.", .{os});
-			break :blk .x11;
+			break :blk .x11_wayland;
 		},
 	};
-	const wsFlag = switch (ws) {
-		.win32 => "-D_GLFW_WIN32",
-		.x11 => "-D_GLFW_X11",
-		.cocoa => "-D_GLFW_COCOA",
+
+	const wsFlags: []const []const u8 = switch (ws) {
+		.win32 => &.{"-D_GLFW_WIN32"},
+		.x11_wayland => &.{"-D_GLFW_X11", "-D_GLFW_WAYLAND"},
+		.cocoa => &.{"-D_GLFW_COCOA"},
 	};
+
 	var allFlags = try std.ArrayList([]const u8).initCapacity(b.allocator, 0);
 	try allFlags.appendSlice(b.allocator, flags);
-	try allFlags.append(b.allocator, wsFlag);
+	try allFlags.appendSlice(b.allocator, wsFlags);
+
 	if (os == .linux) {
 		try allFlags.append(b.allocator, "-D_GNU_SOURCE");
+	}
+
+	if (ws == .x11_wayland) {
+		if (b.lazyDependency("x11_headers", .{})) |dep| {
+			c_lib.root_module.addSystemIncludePath(dep.path(""));
+		}
+		if (b.lazyDependency("wayland_headers", .{})) |dep| {
+			c_lib.root_module.addSystemIncludePath(dep.path("wayland"));
+			c_lib.root_module.addSystemIncludePath(dep.path("wayland-protocols"));
+		}
 	}
 
 	c_lib.root_module.addIncludePath(glfw.path("include"));
@@ -663,7 +675,7 @@ pub inline fn addGLFWSources(b: *std.Build, c_lib: *std.Build.Step.Compile, targ
 		},
 		switch (ws) {
 			.win32 => &.{"win32_init.c", "win32_joystick.c", "win32_monitor.c", "win32_window.c", "wgl_context.c"},
-			.x11 => &.{"x11_init.c", "x11_monitor.c", "x11_window.c", "xkb_unicode.c", "glx_context.c", "posix_poll.c"},
+			.x11_wayland => &.{"x11_init.c", "x11_monitor.c", "x11_window.c", "xkb_unicode.c", "wl_init.c", "wl_monitor.c", "wl_window.c", "glx_context.c", "posix_poll.c"},
 			.cocoa => &.{"cocoa_init.m", "cocoa_joystick.m", "cocoa_monitor.m", "cocoa_window.m", "nsgl_context.m"},
 		},
 	};

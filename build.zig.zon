@@ -73,5 +73,15 @@
 			.url = "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/archive/refs/tags/v3.4.0.tar.gz",
 			.hash = "N-V-__8AAG7MQQCXcvOh0VkmSXF9qW5CTbgporOoN7XDgeov",
 		},
+		.wayland_headers = .{
+			.url = "https://github.com/allyourcodebase/wayland-headers/archive/1bcb1200b5fa17ef9ff603f66817e72c170342c1.zip",
+			.hash = "N-V-__8AAAVvCwDLr0LianOagXBVKPRDucj7FfMLG9SwJq7S",
+			.lazy = true,
+		},
+		.x11_headers = .{
+			.url = "https://github.com/allyourcodebase/x11-headers/archive/947022308236478b13fd39b638bf8a2264725751.zip",
+			.hash = "N-V-__8AAJaARwDVWtryGrmN1iiu2qeZKabbbr9H1GCKrTiN",
+			.lazy = true,
+		},
 	},
 }
